@@ -1,0 +1,403 @@
+
+-- ============================================
+-- HOSPITAL MANAGEMENT SYSTEM
+-- DATABASE PROJECT USING MYSQL
+-- ============================================
+
+-- 1. CREATE DATABASE
+CREATE DATABASE IF NOT EXISTS HospitalManagement;
+USE HospitalManagement;
+
+-- ============================================
+-- 2. CREATE TABLES
+-- ============================================
+
+-- DEPARTMENT TABLE
+CREATE TABLE Department (
+    department_id INT AUTO_INCREMENT PRIMARY KEY,
+    department_name VARCHAR(100) NOT NULL,
+    location VARCHAR(100)
+);
+
+-- DOCTOR TABLE
+CREATE TABLE Doctor (
+    doctor_id INT AUTO_INCREMENT PRIMARY KEY,
+    doctor_name VARCHAR(100) NOT NULL,
+    specialization VARCHAR(100),
+    phone VARCHAR(15),
+    email VARCHAR(100) UNIQUE,
+    salary DECIMAL(10,2),
+    department_id INT,
+    FOREIGN KEY (department_id)
+        REFERENCES Department(department_id)
+);
+
+-- PATIENT TABLE
+CREATE TABLE Patient (
+    patient_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_name VARCHAR(100) NOT NULL,
+    gender VARCHAR(10),
+    age INT,
+    phone VARCHAR(15),
+    address VARCHAR(255),
+    blood_group VARCHAR(5),
+    admission_date DATE
+);
+
+-- ROOM TABLE
+CREATE TABLE Room (
+    room_id INT AUTO_INCREMENT PRIMARY KEY,
+    room_number VARCHAR(20) UNIQUE,
+    room_type VARCHAR(50),
+    charges_per_day DECIMAL(10,2),
+    availability VARCHAR(20) DEFAULT 'Available'
+);
+
+-- APPOINTMENT TABLE
+CREATE TABLE Appointment (
+    appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    appointment_date DATE,
+    appointment_time TIME,
+    status VARCHAR(30) DEFAULT 'Scheduled',
+    FOREIGN KEY (patient_id)
+        REFERENCES Patient(patient_id),
+    FOREIGN KEY (doctor_id)
+        REFERENCES Doctor(doctor_id)
+);
+
+-- ADMISSION TABLE
+CREATE TABLE Admission (
+    admission_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    room_id INT,
+    admission_date DATE,
+    discharge_date DATE,
+    FOREIGN KEY (patient_id)
+        REFERENCES Patient(patient_id),
+    FOREIGN KEY (room_id)
+        REFERENCES Room(room_id)
+);
+
+-- BILLING TABLE
+CREATE TABLE Billing (
+    bill_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    bill_date DATE,
+    amount DECIMAL(10,2),
+    payment_status VARCHAR(30) DEFAULT 'Pending',
+    payment_method VARCHAR(50),
+    FOREIGN KEY (patient_id)
+        REFERENCES Patient(patient_id)
+);
+
+-- PRESCRIPTION TABLE
+CREATE TABLE Prescription (
+    prescription_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    medicine_name VARCHAR(100),
+    dosage VARCHAR(100),
+    prescription_date DATE,
+    FOREIGN KEY (patient_id)
+        REFERENCES Patient(patient_id),
+    FOREIGN KEY (doctor_id)
+        REFERENCES Doctor(doctor_id)
+);
+
+-- ============================================
+-- 3. INSERT SAMPLE DATA
+-- ============================================
+
+-- DEPARTMENTS
+INSERT INTO Department (department_name, location)
+VALUES
+('Cardiology', 'First Floor'),
+('Neurology', 'Second Floor'),
+('Orthopedics', 'Third Floor'),
+('General Medicine', 'Ground Floor'),
+('Pediatrics', 'Fourth Floor');
+
+-- DOCTORS
+INSERT INTO Doctor
+(doctor_name, specialization, phone, email, salary, department_id)
+VALUES
+('Dr. Rahul Sharma', 'Cardiologist', '9876543210',
+ 'rahul@gmail.com', 80000, 1),
+
+('Dr. Priya Singh', 'Neurologist', '9876543211',
+ 'priya@gmail.com', 90000, 2),
+
+('Dr. Amit Kumar', 'Orthopedic', '9876543212',
+ 'amit@gmail.com', 75000, 3),
+
+('Dr. Neha Verma', 'General Physician', '9876543213',
+ 'neha@gmail.com', 65000, 4),
+
+('Dr. Ankit Gupta', 'Pediatrician', '9876543214',
+ 'ankit@gmail.com', 70000, 5);
+
+-- PATIENTS
+INSERT INTO Patient
+(patient_name, gender, age, phone, address, blood_group, admission_date)
+VALUES
+('Ajeet Kumar', 'Male', 22, '9123456780',
+ 'Patna', 'O+', '2026-12-01'),
+
+('Rahul Verma', 'Male', 25, '9123456781',
+ 'Delhi', 'A+', '2026-12-02'),
+
+('Priya Kumari', 'Female', 24, '9123456782',
+ 'Mumbai', 'B+', '2026-12-03'),
+
+('Aman Singh', 'Male', 30, '9123456783',
+ 'Nagpur', 'AB+', '2026-12-04'),
+
+('Sneha Sharma', 'Female', 28, '9123456784',
+ 'Pune', 'O-', '2026-12-05');
+
+-- ROOMS
+INSERT INTO Room
+(room_number, room_type, charges_per_day, availability)
+VALUES
+('101', 'General', 1000, 'Available'),
+('102', 'ICU', 5000, 'Occupied'),
+('103', 'Private', 3000, 'Available'),
+('104', 'General', 1200, 'Available'),
+('105', 'Deluxe', 4000, 'Available');
+
+-- APPOINTMENTS
+INSERT INTO Appointment
+(patient_id, doctor_id, appointment_date, appointment_time, status)
+VALUES
+(1, 1, '2026-12-05', '10:30:00', 'Scheduled'),
+(2, 2, '2026-12-06', '11:00:00', 'Completed'),
+(3, 3, '2026-12-07', '12:00:00', 'Scheduled'),
+(4, 4, '2026-12-08', '14:00:00', 'Completed'),
+(5, 5, '2026-12-09', '15:00:00', 'Scheduled');
+
+-- ADMISSIONS
+INSERT INTO Admission
+(patient_id, room_id, admission_date, discharge_date)
+VALUES
+(1, 2, '2026-12-01', NULL),
+(2, 3, '2026-12-02', '2026-12-05'),
+(3, 1, '2026-12-03', NULL);
+
+-- BILLING
+INSERT INTO Billing
+(patient_id, bill_date, amount, payment_status, payment_method)
+VALUES
+(1, '2026-12-05', 5000, 'Paid', 'UPI'),
+(2, '2026-12-06', 3500, 'Pending', 'Cash'),
+(3, '2026-12-07', 2500, 'Paid', 'Card'),
+(4, '2026-12-08', 4500, 'Pending', 'UPI'),
+(5, '2026-12-09', 3000, 'Paid', 'Cash');
+
+-- PRESCRIPTIONS
+INSERT INTO Prescription
+(patient_id, doctor_id, medicine_name, dosage, prescription_date)
+VALUES
+(1, 1, 'Paracetamol', 'Twice a day', '2026-12-05'),
+(2, 2, 'Vitamin B12', 'Once a day', '2026-12-06'),
+(3, 3, 'Calcium Tablets', 'Once a day', '2026-12-07'),
+(4, 4, 'Cough Syrup', 'Twice a day', '2026-12-08'),
+(5, 5, 'Vitamin D', 'Once a day', '2026-12-09');
+
+-- ============================================
+-- 4. IMPORTANT SQL QUERIES
+-- ============================================
+
+-- DISPLAY ALL PATIENTS
+SELECT * FROM Patient;
+
+-- DISPLAY ALL DOCTORS
+SELECT * FROM Doctor;
+
+-- DISPLAY ALL DEPARTMENTS
+SELECT * FROM Department;
+
+-- DISPLAY ALL APPOINTMENTS
+SELECT * FROM Appointment;
+
+-- DISPLAY AVAILABLE ROOMS
+SELECT * FROM Room
+WHERE availability = 'Available';
+
+-- DISPLAY PENDING BILLS
+SELECT * FROM Billing
+WHERE payment_status = 'Pending';
+
+-- COUNT TOTAL PATIENTS
+SELECT COUNT(*) AS Total_Patients
+FROM Patient;
+
+-- COUNT TOTAL DOCTORS
+SELECT COUNT(*) AS Total_Doctors
+FROM Doctor;
+
+-- TOTAL HOSPITAL REVENUE (PAID BILLS)
+SELECT SUM(amount) AS Total_Revenue
+FROM Billing
+WHERE payment_status = 'Paid';
+
+-- ============================================
+-- 5. JOIN QUERIES
+-- ============================================
+
+-- PATIENT APPOINTMENT DETAILS
+SELECT
+    p.patient_name,
+    d.doctor_name,
+    a.appointment_date,
+    a.appointment_time,
+    a.status
+FROM Appointment a
+JOIN Patient p
+    ON a.patient_id = p.patient_id
+JOIN Doctor d
+    ON a.doctor_id = d.doctor_id;
+
+-- DOCTOR AND DEPARTMENT DETAILS
+SELECT
+    d.doctor_name,
+    d.specialization,
+    dep.department_name,
+    dep.location
+FROM Doctor d
+JOIN Department dep
+    ON d.department_id = dep.department_id;
+
+-- PATIENT BILL DETAILS
+SELECT
+    p.patient_name,
+    b.bill_date,
+    b.amount,
+    b.payment_status
+FROM Billing b
+JOIN Patient p
+    ON b.patient_id = p.patient_id;
+
+-- PATIENT ROOM DETAILS
+SELECT
+    p.patient_name,
+    r.room_number,
+    r.room_type,
+    r.charges_per_day
+FROM Admission a
+JOIN Patient p
+    ON a.patient_id = p.patient_id
+JOIN Room r
+    ON a.room_id = r.room_id;
+
+-- ============================================
+-- 6. CREATE VIEW
+-- ============================================
+
+CREATE VIEW PatientAppointmentDetails AS
+SELECT
+    p.patient_name,
+    d.doctor_name,
+    d.specialization,
+    a.appointment_date,
+    a.appointment_time,
+    a.status
+FROM Appointment a
+JOIN Patient p
+    ON a.patient_id = p.patient_id
+JOIN Doctor d
+    ON a.doctor_id = d.doctor_id;
+
+-- DISPLAY VIEW
+SELECT * FROM PatientAppointmentDetails;
+
+-- ============================================
+-- 7. STORED PROCEDURE
+-- ============================================
+
+DELIMITER //
+
+CREATE PROCEDURE GetPatientDetails()
+BEGIN
+    SELECT * FROM Patient;
+END //
+
+DELIMITER ;
+
+-- CALL PROCEDURE
+CALL GetPatientDetails();
+
+-- ============================================
+-- 8. TRIGGER
+-- ============================================
+
+DELIMITER //
+
+CREATE TRIGGER CheckPatientAge
+BEFORE INSERT ON Patient
+FOR EACH ROW
+BEGIN
+    IF NEW.age < 0 OR NEW.age > 120 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Invalid patient age';
+    END IF;
+END //
+
+DELIMITER ;
+
+-- ============================================
+-- 9. UPDATE AND DELETE QUERIES
+-- ============================================
+
+-- UPDATE PATIENT PHONE NUMBER
+UPDATE Patient
+SET phone = '9999999999'
+WHERE patient_id = 1;
+
+-- UPDATE BILL PAYMENT STATUS
+UPDATE Billing
+SET payment_status = 'Paid',
+    payment_method = 'UPI'
+WHERE bill_id = 2;
+
+-- UPDATE ROOM AVAILABILITY
+UPDATE Room
+SET availability = 'Occupied'
+WHERE room_id = 1;
+
+-- DELETE A PRESCRIPTION
+DELETE FROM Prescription
+WHERE prescription_id = 5;
+
+-- ============================================
+-- 10. FINAL DATABASE REPORT
+-- ============================================
+
+-- TOTAL PATIENTS
+SELECT COUNT(*) AS Total_Patients
+FROM Patient;
+
+-- TOTAL DOCTORS
+SELECT COUNT(*) AS Total_Doctors
+FROM Doctor;
+
+-- TOTAL APPOINTMENTS
+SELECT COUNT(*) AS Total_Appointments
+FROM Appointment;
+
+-- TOTAL BILLS
+SELECT COUNT(*) AS Total_Bills
+FROM Billing;
+
+-- PAID AMOUNT
+SELECT SUM(amount) AS Paid_Amount
+FROM Billing
+WHERE payment_status = 'Paid';
+
+-- PENDING AMOUNT
+SELECT SUM(amount) AS Pending_Amount
+FROM Billing
+WHERE payment_status = 'Pending';
+
+-- END OF HOSPITAL MANAGEMENT SYSTEM
